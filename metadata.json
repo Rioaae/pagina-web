@@ -1,0 +1,6 @@
+{
+  "name": "All American English — Experiencia Inmersiva",
+  "description": "Institución de formación profesional en inglés en Ecuador. Metodología Triple A, niveles MCER A1 a C2, Learning Clubs y preparación internacional Cambridge, TOEFL e IELTS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
