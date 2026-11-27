@@ -12,15 +12,51 @@ import { ProvenResultsScene } from './components/ProvenResultsScene';
 import { CampusLocationsScene } from './components/CampusLocationsScene';
 import { SiteFooter } from './components/ClosingScene';
 import { LeadCaptureScene } from './components/LeadCaptureScene';
-import { PrivacyModal } from './components/PrivacyModal';
+import { PrivacyModal, type LegalTab } from './components/PrivacyModal';
 import type { LifeStage } from './data/content';
+
+function resolveLegalHash(hash: string): LegalTab | null {
+  const normalized = hash.replace(/^#/, '').trim().toLowerCase();
+  if (normalized === 'terminos' || normalized === 'terminos-y-condiciones' || normalized === 'legal') {
+    return 'terminos';
+  }
+  if (normalized === 'datos' || normalized === 'tratamiento-de-datos' || normalized === 'privacidad') {
+    return 'datos';
+  }
+  return null;
+}
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('inicio');
   const [navTheme, setNavTheme] = useState<'dark' | 'light'>('dark');
   const [preselectedGoal, setPreselectedGoal] = useState<string | null>(null);
-  const [privacyOpen, setPrivacyOpen] = useState<boolean>(false);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(() =>
+    typeof window !== 'undefined' ? resolveLegalHash(window.location.hash) : null,
+  );
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState<boolean>(false);
+
+  // Allow opening the hidden legal tab directly via #terminos or #datos URL hash
+  useEffect(() => {
+    const syncFromHash = () => {
+      const matched = resolveLegalHash(window.location.hash);
+      if (matched) {
+        setLegalTab(matched);
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const openLegal = (tab: LegalTab) => {
+    setLegalTab(tab);
+  };
+
+  const closeLegal = () => {
+    setLegalTab(null);
+    if (resolveLegalHash(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
 
   // Listen for Google Maps Platform quota/auth warning events at top-level state
   useEffect(() => {
@@ -114,13 +150,18 @@ export default function App() {
         <ProvenResultsScene />
         <LeadCaptureScene
           preselectedGoal={preselectedGoal}
-          onOpenPrivacy={() => setPrivacyOpen(true)}
+          onOpenLegal={openLegal}
         />
         <CampusLocationsScene />
-        <SiteFooter onOpenPrivacy={() => setPrivacyOpen(true)} />
+        <SiteFooter onOpenLegal={openLegal} />
       </main>
 
-      <PrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      <PrivacyModal
+        open={legalTab !== null}
+        activeTab={legalTab ?? 'terminos'}
+        onTabChange={setLegalTab}
+        onClose={closeLegal}
+      />
     </div>
   );
 }

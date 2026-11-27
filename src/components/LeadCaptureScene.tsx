@@ -27,9 +27,11 @@ import {
   type LeadFormValues,
 } from '../utils/leadForm';
 
+import type { LegalTab } from './PrivacyModal';
+
 interface LeadCaptureSceneProps {
   preselectedGoal?: string | null;
-  onOpenPrivacy: () => void;
+  onOpenLegal: (tab: LegalTab) => void;
 }
 
 const INITIAL_VALUES: LeadFormValues = {
@@ -49,7 +51,7 @@ interface SubmissionState {
   submittedName: string;
 }
 
-export function LeadCaptureScene({ preselectedGoal, onOpenPrivacy }: LeadCaptureSceneProps) {
+export function LeadCaptureScene({ preselectedGoal, onOpenLegal }: LeadCaptureSceneProps) {
   const [values, setValues] = useState<LeadFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<LeadFieldErrorMap>({});
   const [globalError, setGlobalError] = useState<string | null>(null);
@@ -489,17 +491,23 @@ export function LeadCaptureScene({ preselectedGoal, onOpenPrivacy }: LeadCapture
                     className="mt-1 h-4 w-4 shrink-0 rounded border-black/25 accent-[#CD0F11]"
                   />
                   <span className="text-xs leading-relaxed text-[#4A5060]">
-                    Autorizo el tratamiento de mis datos personales para recibir orientación
-                    académica de All American English por WhatsApp o correo electrónico, conforme a
-                    la{' '}
+                    Acepto los{' '}
                     <button
                       type="button"
-                      onClick={onOpenPrivacy}
+                      onClick={() => onOpenLegal('terminos')}
                       className="font-semibold text-[#111E4C] underline underline-offset-2 hover:text-[#CD0F11]"
                     >
-                      Política de Privacidad
-                    </button>
-                    .
+                      Términos y Condiciones
+                    </button>{' '}
+                    y autorizo el{' '}
+                    <button
+                      type="button"
+                      onClick={() => onOpenLegal('datos')}
+                      className="font-semibold text-[#111E4C] underline underline-offset-2 hover:text-[#CD0F11]"
+                    >
+                      Tratamiento de Datos
+                    </button>{' '}
+                    de All American English.
                   </span>
                 </label>
                 {errors.consent && (

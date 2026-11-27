@@ -1,11 +1,12 @@
 import { INSTITUTIONAL_INFO, NAV_LINKS } from '../data/content';
 import { BrandLogo } from './BrandLogo';
+import type { LegalTab } from './PrivacyModal';
 
 interface SiteFooterProps {
-  onOpenPrivacy: () => void;
+  onOpenLegal: (tab: LegalTab) => void;
 }
 
-export function SiteFooter({ onOpenPrivacy }: SiteFooterProps) {
+export function SiteFooter({ onOpenLegal }: SiteFooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -32,18 +33,34 @@ export function SiteFooter({ onOpenPrivacy }: SiteFooterProps) {
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={onOpenPrivacy}
-              className="text-white/70 transition-colors hover:text-white"
-            >
-              Política de Privacidad
-            </button>
           </nav>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} All American English. Todos los derechos reservados.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <p>© {year} All American English. Todos los derechos reservados.</p>
+            <span aria-hidden="true" className="hidden text-white/25 sm:inline">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terminos')}
+              className="text-white/55 transition-colors hover:text-white"
+            >
+              Términos y Condiciones
+            </button>
+            <span aria-hidden="true" className="text-white/25">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('datos')}
+              className="text-white/55 transition-colors hover:text-white"
+            >
+              Tratamiento de Datos
+            </button>
+          </div>
+
           <div className="flex flex-wrap gap-4">
             {INSTITUTIONAL_INFO.socials.map((social) => (
               <a
